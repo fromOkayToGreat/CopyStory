@@ -4,6 +4,13 @@ CopyStory is a native Swift/AppKit/SwiftUI app for macOS 26+. Start with the
 [README](README.md) and [privacy boundaries](docs/PRIVACY.md). Small, focused
 pull requests with a clear reproduction and observed results are welcome.
 
+## Feature coverage
+
+For every new or changed feature, update its documentation and applicable
+automated tests and [release cases](qa/README.md#local-evidence-and-maintenance)
+in the same PR. Identify affected case IDs and any remaining installed-build
+checks. Keep local run artifacts out of Git.
+
 ## Local development
 
 1. Clone the repository and install Xcode or Command Line Tools with a macOS

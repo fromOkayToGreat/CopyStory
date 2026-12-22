@@ -23,3 +23,7 @@ __pycache__/
 *.db
 *.image
 *.thumb.png
+
+# Local release QA downloads
+CopyStory-QA-*.json
+CopyStory-QA-*.png

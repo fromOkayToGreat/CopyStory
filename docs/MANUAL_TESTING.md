@@ -1,3 +1,6 @@
+For current installed-build testing start with the [Skydive playbook](../qa/README.md).
+The historical development and integration plans below apply to their named builds.
+
 ## Production integration acceptance — not yet run
 
 > **App Store correction (2026-11-11):** The Production configuration is now

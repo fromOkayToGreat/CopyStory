@@ -1,0 +1,46 @@
+* { box-sizing: border-box }
+html { scroll-padding-top: 8rem }
+body { margin: 0; color: #142d3d; background: #f4f7f9; font: 16px/1.48 system-ui, sans-serif }
+header { position: sticky; top: 0; z-index: 1; background: #112d3c; color: white }
+main, nav, #notice { max-width: 1100px; margin: auto; padding: 0 1rem }
+nav, #setup { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding-block: .75rem }
+nav a { color: white }
+nav a:first-child { font-weight: 750; text-decoration: none }
+#notice { color: #ffe597 }
+#notice:not(:empty) { padding-bottom: .6rem }
+#counts { margin-left: auto; font-size: .9rem }
+section { background: white; border: 1px solid #d7e3e9; border-radius: 16px; padding: 1.3rem; margin: 1rem 0 2rem }
+h1, h2, h3, h4 { line-height: 1.25; margin-bottom: .6rem }
+h2 { margin-top: 0 }
+h3 { margin-top: 2rem; padding-bottom: .55rem; border-bottom: 2px solid #185a69 }
+h4 { margin-top: .3rem; font-size: 1.05rem }
+p { margin: .6rem 0 }
+a, h4 span { color: #00675e }
+.warning { background: #fff3d4; border-left: 4px solid #ba7108; padding: .8rem }
+.grid, .fields { display: grid; gap: .85rem; margin: 1rem 0; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)) }
+.fields { grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr)) }
+#markers { grid-template-columns: 1fr 1fr; gap: .4rem; margin: 0 }
+#markers label:nth-child(2) { grid-column: 1 / -1 }
+label { display: block; font-size: .9rem; font-weight: 600 }
+button, input, select, #rich { border: 1px solid #8198a6; padding: .52rem; border-radius: 7px; font: inherit; color: inherit; background: white; width: 100% }
+input, select { margin-top: .18rem; font-weight: 400 }
+button { background: #007369; border-color: transparent; color: white; font-weight: 650; width: auto; padding-inline: .95rem; cursor: pointer }
+nav button { background: #95efd8; color: #112d3c }
+.secondary { background: #e0f6f4; color: #00564c }
+button:disabled { opacity: .6; cursor: default }
+:focus-visible { outline: 3px solid #d48300; outline-offset: 2px }
+img { max-width: 100%; height: auto }
+#rich { min-height: 110px; overflow-wrap: anywhere }
+small { display: block; margin-top: .6rem; color: #425b6a }
+article { margin: 1rem 0; padding: .6rem 1rem; border-left: 5px solid #c3d1d8; background: #f6f9fb }
+article[data-status=Pass] { border-color: #00806b }
+article[data-status=Blocked] { border-color: #cd830e }
+article[data-status=Fail] { border-color: #c23038 }
+@media (max-width: 550px) {
+  nav { font-size: .84rem; gap: .4rem }
+  #markers { grid-template-columns: 1fr }
+  #counts { margin: 0 }
+  section { padding: .75rem }
+  html { scroll-padding-top: 11rem }
+}
+[hidden] { display: none !important }

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>CopyStory · Release QA</title>
+<link rel="stylesheet" href="runner.css">
+<script defer src="cases.js"></script>
+<script defer src="report.js"></script>
+<script defer src="runner.js"></script>
+</head>
+<body>
+<header>
+  <nav aria-label="Run tools">
+    <a href="#start">CopyStory <span id="suite"></span></a>
+    <a href="#bench">Fixtures &amp; targets</a>
+    <a href="#checklist">Checklist</a>
+    <a id="back" hidden></a>
+    <span id="counts" role="status">Local only</span>
+    <button id="save" disabled>Save JSON</button>
+  </nav>
+  <div id="notice" role="alert"></div>
+</header>
+<main id="start">
+  <h1>Release QA</h1>
+  <p>Use the <a href="README.md">playbook</a> first. Keep this tab open. Save checkpoints to a private folder outside Git and cloud sync. Reloading discards unsaved changes. Resume only on the identical build and profile.</p>
+  <p class="warning">Preserve settings and existing data. Only use approved synthetic fixtures and empty drafts. Never send or search. Stop on a leak or wrong destination. Block any case needing unapproved changes.</p>
+  <section>
+    <h2>Run identity</h2>
+    <p>Check the installed app first. Enter the observed baseline before starting. These fields lock for this run.</p>
+    <div class="fields" id="identity">
+      <label>App version<input id="version" placeholder="1.0.0" maxlength="11" autocomplete="off"></label>
+      <label>Build<input id="build" placeholder="31" maxlength="9" autocomplete="off"></label>
+      <label>macOS<input id="macOS" placeholder="26.0" maxlength="11" autocomplete="off"></label>
+    </div>
+    <div id="setup">
+      <button id="begin">Start run</button>
+      <label>or resume local JSON <input type="file" id="load" accept=".json"></label>
+    </div>
+    <p id="summary"></p>
+  </section>
+  <div id="run" hidden>
+    <section id="bench">
+      <h2>Fixtures &amp; targets</h2>
+      <p>Click a marker to select it, then ⌘C. Right-click the tile for Copy Image. Download the same PNG for Templates. Use only QA-owned entries with verified contents.</p>
+      <div class="grid">
+        <div class="fields" id="markers"></div>
+        <div>
+          <img id="tile" width="640" height="360" alt="QA tile, yellow top left and coral bottom right">
+          <a id="png">Download PNG</a>
+          <p><b>QA Single</b> · <code>QA End {{name}}</code><br>
+          <b>QA Mixed</b> · <code>QA Start {{name}}</code> + tile<br>
+          Use Seed as the saved name default and Test at run time. Append the tag to new titles.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="plain">Chrome · plain input</label>
+          <input id="plain" autocomplete="off" spellcheck="false">
+          <small id="plainLog"></small><small id="plainView" role="status"></small>
+        </div>
+        <div>
+          <label id="richLabel">Chrome · rich draft</label>
+          <div id="rich" aria-labelledby="richLabel" role="textbox" aria-multiline="true" contenteditable="true" spellcheck="false"></div>
+          <small id="richLog"></small><small id="richView" role="status"></small>
+        </div>
+      </div>
+      <button class="secondary" id="clear">Clear both test fields</button>
+      <p>Event types show what was offered. Marker checks inspect only the current test fields. Inspect actual text, order and visible images. No automatic scoring. Clear between trials.</p>
+    </section>
+    <section id="checklist">
+      <h2>Acceptance checklist</h2>
+      <p>Allow each copy to settle. A blocked prerequisite means Blocked for dependent cases. With any exclusion on build 31, expect all automatic capture to stop. Test manual paths independently.</p>
+      <div class="fields" id="filters"></div>
+      <div id="list"></div>
+    </section>
+  </div>
+  <noscript>Enable JavaScript for these local files to run the checklist.</noscript>
+</main>
+</body>
+</html>
