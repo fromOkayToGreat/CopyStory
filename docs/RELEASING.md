@@ -13,6 +13,12 @@ ID/notarization and Sparkle rehearsal scripts describe historical work and must
 not be used to publish this development candidate. A local build is not an Apple
 archive/export or runtime acceptance result.
 
+## Installed-build acceptance
+
+Follow the [release checklist](../qa/README.md#release-checklist) for each
+installed TestFlight build and the separate distribution candidate smoke check.
+Keep runtime reports local. Static and preview checks cannot close these gates.
+
 ## Scope and identities
 
 Approved production scope: CopyStory, `com.copystory.app`, marketing version1.0.0,

@@ -17,6 +17,9 @@ The approved v1 target is free, Apple silicon (arm64), macOS 26–27 with minimu
 normal configuration. See [approved scope](docs/APP_STORE_RELEASE_SCOPE_2026-10-13.md)
 and [development status](docs/DEVELOPMENT.md).
 
+For each installed TestFlight build and the exact distribution candidate, use
+the [Skydive release checklist and local runner](qa/README.md).
+
 ## Build and checks
 
 Use a full Xcode installation with the macOS SDK and Swift 6. Select it for each
