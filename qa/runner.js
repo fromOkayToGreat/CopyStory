@@ -21,6 +21,12 @@ function field(parent, label, values, selected) {
 }
 function notice(text) { by("notice").textContent = text; }
 function progress() {
+  try {
+    reports.clean(suite, run);
+  } catch (error) {
+    by("counts").textContent = "Incomplete · " + error.message;
+    return;
+  }
   by("counts").textContent = Object.entries(reports.counts(run))
     .map(([key, n]) => n + " " + key).join(" · ");
 }
@@ -42,6 +48,14 @@ function fixtures(tag) {
     input.value = value;
     input.onclick = () => input.select();
   }
+  for (const [id, value] of [["sampleText", markers.Alpha], ["sampleLink", markers.URL]]) {
+    by(id).ondragstart = event => {
+      event.dataTransfer.clearData();
+      event.dataTransfer.setData("text/plain", value);
+      if (id === "sampleLink") event.dataTransfer.setData("text/uri-list", value);
+      event.dataTransfer.effectAllowed = "copy";
+    };
+  }
   const canvas = document.createElement("canvas");
   canvas.width = 640;
   canvas.height = 360;
@@ -56,9 +70,39 @@ function fixtures(tag) {
   ctx.font = "bold 58px monospace";
   ctx.fillText("QA " + tag, 150, 195);
   by("tile").src = by("png").href = canvas.toDataURL("image/png");
-  by("png").download = "CopyStory-QA-" + tag + ".png";
+  by("png").download = "CopyStory-QA-" + tag + "-A.png";
+  ctx.fillStyle = "#412358";
+  ctx.fillRect(0, 0, 640, 360);
+  ctx.fillStyle = "#88e5c6";
+  ctx.fillRect(0, 20, 640, 30);
+  ctx.fillRect(0, 310, 640, 30);
+  ctx.fillText("B · " + tag, 140, 195);
+  by("tileB").src = by("pngB").href = canvas.toDataURL("image/png");
+  by("pngB").download = "CopyStory-QA-" + tag + "-B.png";
 }
+// Prevent a missed drop from navigating to a URL. Only the pad inspects drag data.
+window.addEventListener("dragover", event => event.preventDefault());
+window.addEventListener("drop", event => event.preventDefault());
+let receipt = 0;
+by("pad").ondragover = event => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+};
+by("pad").ondrop = event => {
+  event.preventDefault();
+  if (!event.isTrusted || !run) return;
+  const data = event.dataTransfer;
+  const text = data.getData("text/plain");
+  const uri = data.getData("text/uri-list").replace(/\r?\n$/, "");
+  let result = "Unexpected payload";
+  if (!data.files.length) {
+    if (text === "QA Alpha " + run.tag && !uri) result = "Exact Alpha text";
+    if (text === "https://example.invalid/qa/" + run.tag && uri === text) result = "Exact URL and URI";
+  }
+  by("pad").textContent = "Drop " + (++receipt) + " · " + result;
+};
 function clearTargets() {
+  by("pad").textContent = "Drop Alpha or URL here";
   by("plain").value = "";
   by("rich").replaceChildren();
   for (const id of ["plain", "rich"]) {
@@ -131,6 +175,11 @@ function checklist() {
       expected.append(item.expect);
       const fields = element(card, "div");
       fields.className = "fields";
+      if ("approved" in row) {
+        const approval = field(fields, item.id + " explicit approval for destination, content and sync",
+          ["Unconfirmed", "Confirmed"], row.approved ? "Confirmed" : "Unconfirmed");
+        approval.onchange = () => { row.approved = approval.value === "Confirmed"; };
+      }
       const result = field(fields, item.id + " result", Object.keys(reports.reasons), row.status);
       const reason = field(fields, "Reason if failed or blocked", reports.reasons[row.status], row.reason);
       reason.disabled = reports.reasons[row.status].length === 1;
@@ -159,11 +208,11 @@ function checklist() {
 function start(input) {
   run = reports.clean(suite, input);
   for (const control of by("identity").querySelectorAll("input,select")) {
-    control.value = run[control.id];
+    control.value = run[control.id] ?? "";
     control.disabled = true;
   }
   by("setup").hidden = true;
-  by("summary").textContent = run.channel + " · " + (run.channel === "App Store candidate" ? "Smoke" :
+  by("summary").textContent = run.channel + " " + run.version + " (" + run.build + ") · " + (run.channel === "App Store candidate" ? "Smoke" :
     run.channel === "TestFlight" ? "Full acceptance" : "Diagnosis only") + " · Run " + run.tag;
   fixtures(run.tag);
   clearTargets();
@@ -178,12 +227,20 @@ for (const [id, options] of Object.entries(reports.fields)) {
   const label = id[0].toUpperCase() + id.slice(1);
   field(by("identity"), label, options, options[0]).id = id;
 }
+function identity() {
+  const values = {};
+  for (const control of by("identity").querySelectorAll("input,select")) {
+    values[control.id] = control.value;
+  }
+  if (values.channel !== "TestFlight") delete values.revision;
+  return values;
+}
 by("begin").onclick = () => {
+  if (run) return;
   const tag = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0").slice(-6).toUpperCase();
-  const input = { suite: suite.version, tag, results: {} };
-  for (const control of by("identity").querySelectorAll("input,select")) input[control.id] = control.value;
+  const input = { ...identity(), suite: suite.version, tag, results: {} };
   for (const { id } of reports.active(suite, input.channel)) {
-    input.results[id] = { status: "Pending", reason: "", output: "", time: "" };
+    input.results[id] = reports.initialResult(id);
   }
   try { start(input); } catch (e) { notice(e.message); }
 };
@@ -193,7 +250,12 @@ by("load").onchange = async event => {
   try {
     if (file.size > 100000) throw Error();
     const input = JSON.parse(await file.text());
-    if (!run) start(input);
+    if (run) return;
+    if (Object.entries(identity()).some(([key, value]) => input[key] !== value)) {
+      notice("Resume requires the same observed identity and baseline. Start fresh if anything changed.");
+      return;
+    }
+    start(input);
   } catch { notice("Choose a valid report from this suite version."); }
   finally { event.target.value = ""; }
 };

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CopyStory · Local image drop</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; color: #182e33; background: #f4f6f3;
+         border: 6px dashed #799d90; font: 16px/1.55 system-ui, sans-serif }
+  body.over { background: #d3f4e5; border-color: #11674f }
+  main { max-width: 780px; margin: auto; padding: 6vh 24px }
+  h1 { font-size: clamp(30px,5vw,46px); letter-spacing: -.04em; margin: .25em 0 }
+  header, #status { font-size: 14px; font-weight: 620; color: #11674f }
+  pre { font: 14px/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+        padding: 18px; background: white; border-radius: 14px; border: 1px solid #dce2df }
+</style>
+<main>
+  <header>CopyStory &nbsp; / &nbsp; Local image drop</header>
+  <h1>Drop a sample PNG anywhere</h1>
+  <p>Use a synthetic file first, then the same image from History. Check for one PNG with matching
+  size and SHA-256 after five seconds. This page makes no uploads. Reload to clear the results.</p>
+  <p id="status" role="status">Ready for a drag</p>
+  <section id="receipts"></section>
+</main>
+<script>
+  const statusLine = document.querySelector('#status');
+  const receipts = document.querySelector('#receipts');
+  let count = 0;
+  async function hash(file) {
+    const bytes = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  window.addEventListener('dragover', event => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    statusLine.textContent = 'Hover · ' + Array.from(event.dataTransfer.types).join(', ');
+    document.body.classList.add('over');
+  });
+  window.addEventListener('dragleave', () => {
+    document.body.classList.remove('over');
+    statusLine.textContent = 'Drag left the page';
+  });
+  window.addEventListener('drop', async event => {
+    event.preventDefault();
+    document.body.classList.remove('over');
+    if (!event.isTrusted) return;
+    const data = event.dataTransfer;
+    const files = Array.from(data.files);
+    const info = {
+      drop: ++count, trusted: event.isTrusted, types: Array.from(data.types),
+      items: Array.from(data.items, item => [item.kind, item.type]),
+      length: data.files.length,
+      files: files.map(({name, type, size}) => ({name, type, size}))
+    };
+    const result = document.createElement('pre');
+    const display = () => { result.textContent = JSON.stringify(info, null, 2); };
+    statusLine.textContent = 'Received drop ' + count;
+    receipts.prepend(result);
+    display();
+    if (files.length !== 1 || files[0].type !== 'image/png' || files[0].size > 100000000) return;
+    const row = info.files[0];
+    try {
+      row.sha256 = await hash(files[0]);
+      display();
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      row.after5s = (await hash(files[0])) === row.sha256 ? 'match' : 'different';
+    } catch {
+      row.error = 'Could not read or hash the PNG';
+    }
+    display();
+  });
+</script>
+</html>

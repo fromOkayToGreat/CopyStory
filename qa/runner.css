@@ -44,3 +44,5 @@ article[data-status=Fail] { border-color: #c23038 }
   html { scroll-padding-top: 11rem }
 }
 [hidden] { display: none !important }
+#pad { padding: 2rem 1rem; border: 2px dashed currentColor; border-radius: 12px }
+[draggable] { cursor: grab; text-decoration: underline }

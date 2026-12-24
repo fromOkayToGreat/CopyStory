@@ -23,20 +23,23 @@
   <div id="notice" role="alert"></div>
 </header>
 <main id="start">
-  <h1>Release QA</h1>
+  <h1>CopyStory Studio · Release QA</h1>
+  <p><b>TestFlight 1.0.0 (35) · 27de7dd1. Start a new run for each build.</b> Match the build and source revision to its release record. This page never installs or launches CopyStory.</p>
+  <p>Start fresh. After the safety checks, test pointer routing, the camera notch and <a href="image-drop.html" target="_blank" rel="noopener">local Chrome image drop</a>. X and ChatGPT each require separate approval.</p>
   <p>Use the <a href="README.md">playbook</a> first. Keep this tab open. Save checkpoints to a private folder outside Git and cloud sync. Reloading discards unsaved changes. Resume only on the identical build and profile.</p>
-  <p class="warning">Preserve settings and existing data. Only use approved synthetic fixtures and empty drafts. Never send or search. Stop on a leak or wrong destination. Block any case needing unapproved changes.</p>
+  <p class="warning">Preserve settings and existing data. Use synthetic fixtures and blank local documents. External drafts require separate approval even if unsent. Leave system settings untouched. Never send or search. Stop on a leak or wrong destination. Block any case needing unapproved changes.</p>
   <section>
     <h2>Run identity</h2>
     <p>Check the installed app first. Enter the observed baseline before starting. These fields lock for this run.</p>
     <div class="fields" id="identity">
       <label>App version<input id="version" placeholder="1.0.0" maxlength="11" autocomplete="off"></label>
-      <label>Build<input id="build" placeholder="31" maxlength="9" autocomplete="off"></label>
+      <label>Build<input id="build" placeholder="Installed build" maxlength="9" autocomplete="off"></label>
+      <label>TestFlight source revision<input id="revision" maxlength="40" placeholder="Full 40-character Git SHA" autocomplete="off"></label>
       <label>macOS<input id="macOS" placeholder="26.0" maxlength="11" autocomplete="off"></label>
     </div>
     <div id="setup">
       <button id="begin">Start run</button>
-      <label>or resume local JSON <input type="file" id="load" accept=".json"></label>
+      <label>or resume matching identity and baseline from local JSON <input type="file" id="load" accept=".json"></label>
     </div>
     <p id="summary"></p>
   </section>
@@ -48,12 +51,20 @@
         <div class="fields" id="markers"></div>
         <div>
           <img id="tile" width="640" height="360" alt="QA tile, yellow top left and coral bottom right">
-          <a id="png">Download PNG</a>
+          <a id="png">Download tile A</a>
+          <details><summary>Second image for ordered trials</summary>
+            <img id="tileB" width="640" height="360" alt="QA tile B, purple with two mint stripes">
+            <a id="pngB">Download tile B</a>
+          </details>
           <p><b>QA Single</b> · <code>QA End {{name}}</code><br>
           <b>QA Mixed</b> · <code>QA Start {{name}}</code> + tile<br>
           Use Seed as the saved name default and Test at run time. Append the tag to new titles.</p>
         </div>
       </div>
+        <h3>Local Chrome drag controls</h3>
+        <p>Drag <strong draggable="true" id="sampleText">Alpha</strong> or
+          <strong draggable="true" id="sampleLink">URL</strong> onto the pad. Synthetic fixtures only.</p>
+        <p id="pad" role="status">Drop Alpha or URL here</p>
       <div class="grid">
         <div>
           <label for="plain">Chrome · plain input</label>
@@ -71,7 +82,7 @@
     </section>
     <section id="checklist">
       <h2>Acceptance checklist</h2>
-      <p>Allow each copy to settle. A blocked prerequisite means Blocked for dependent cases. With any exclusion on build 31, expect all automatic capture to stop. Test manual paths independently.</p>
+      <p>Allow each copy to settle. A blocked prerequisite means Blocked for dependent cases. With any exclusion on Studio, expect all automatic capture to stop. Test manual paths independently.</p>
       <div class="fields" id="filters"></div>
       <div id="list"></div>
     </section>
