@@ -1,7 +1,7 @@
 // Stable IDs are the join key for local reports. Retire IDs instead of recycling them.
 "use strict";
 const suite = (() => {
-  const version = "3.0.0";
+  const version = "4.0.0";
   const cases = [];
   let section;
   function add(id, title, steps, expect, smoke = false, storeOnly = false) {
@@ -124,7 +124,7 @@ const suite = (() => {
     ["EDIT", "TextEdit · blank rich document", true],
     ["INPUT", "Chrome · local plain input", false],
     ["RICH", "Chrome · local rich draft", true],
-    ["WEB", "Chrome · approved unsent rich composer", true],
+    ["WEB", "Chrome · ChatGPT approved unsent rich composer", true],
     ["CODEX", "Codex · optional blank unsent draft", false],
   ];
   const methods = [
@@ -134,6 +134,8 @@ const suite = (() => {
   ];
   for (const [target, name, rich] of targets) {
     for (const [method, action, instruction] of methods) {
+      // COPY-WEB retired: ChatGPT may discard images in combined rich clipboard items.
+      if (method === "COPY" && target === "WEB") continue;
       add(method + "-" + target, action + " · " + name,
         (["WEB","CODEX"].includes(target) ? "Blocked by default. Require separate approval for this destination and content, even unsent. " : "") + "Fresh trial with Test. " + instruction,
         "QA Start Test exactly once, no stale marker. " + (rich

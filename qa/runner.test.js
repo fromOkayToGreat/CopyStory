@@ -39,9 +39,11 @@ test("stable IDs, complete instructions and explicit channel scopes", () => {
 
 test("each action and target has its own result, with rich delivery scored separately", () => {
   const run = fresh();
+  assert.ok(!run.results["COPY-WEB"]);
   for (const action of ["COPY", "ALL", "NEXT"]) {
     for (const target of ["EDIT", "INPUT", "RICH", "WEB", "CODEX"]) {
       const id = action + "-" + target;
+      if (id === "COPY-WEB") continue;
       const row = run.results[id];
       row.approved = true;
       row.status = "Pass";
@@ -57,7 +59,7 @@ test("each action and target has its own result, with rich delivery scored separ
   Object.assign(run.results["LIFE-03"], { status: "Pass", output: "Text + inline image" });
   const clean = reports.clean(suite, run);
   assert.equal(reports.counts(clean).Fail, 1);
-  assert.equal(reports.counts(clean).Pass, 16);
+  assert.equal(reports.counts(clean).Pass, 15);
   assert.deepEqual(reports.clean(suite, JSON.parse(JSON.stringify(clean))), clean);
 });
 
@@ -139,7 +141,7 @@ test("each beta starts with no credit and both destination trials blocked", () =
   run.build = "35";
   for (const id of Object.keys(run.results)) run.results[id] = reports.initialResult(id);
   const clean = reports.clean(suite, run);
-  assert.deepEqual(reports.counts(clean), { Pending: 72, Pass: 0, Fail: 0, Blocked: 8 });
+  assert.deepEqual(reports.counts(clean), { Pending: 72, Pass: 0, Fail: 0, Blocked: 7 });
   for (const id of ["DRAG-X", "DRAG-CHATGPT"]) {
     assert.deepEqual(clean.results[id], { status: "Blocked", reason: "Approval required", approved: false });
   }
@@ -150,7 +152,7 @@ test("each beta starts with no credit and both destination trials blocked", () =
 
 test("build 35 identity and separate destination gates survive report validation", () => {
   const run = fresh();
-  for (const mismatch of [{ version: "1.0.1" }, { revision: "0".repeat(40) }, { suite: "2.2.0" }]) {
+  for (const mismatch of [{ version: "1.0.1" }, { revision: "0".repeat(40) }, { suite: "2.2.0" }, { suite: "3.0.0" }]) {
     assert.throws(() => reports.clean(suite, { ...run, ...mismatch }));
   }
   const x = run.results["DRAG-X"];
@@ -216,7 +218,7 @@ function page(filename = "index.html") {
 test("index starts, validates, saves, rejects changed baseline and resumes without carrying scores forward", async () => {
   const { ids, downloads } = page();
   ids.begin.onclick();
-  assert.match(ids.counts.textContent, /72 Pending · 0 Pass · 0 Fail · 8 Blocked/);
+  assert.match(ids.counts.textContent, /72 Pending · 0 Pass · 0 Fail · 7 Blocked/);
   const fields = ids["BAND-07"].children.at(-1);
   const [status, reason] = fields.querySelectorAll("input,select");
   status.value = "Blocked";
@@ -229,7 +231,7 @@ test("index starts, validates, saves, rejects changed baseline and resumes witho
   ids.save.onclick();
   const file = downloads[0];
   const saved = JSON.parse(await file.text());
-  assert.equal(saved.counts.Blocked, 9);
+  assert.equal(saved.counts.Blocked, 8);
   assert.equal(saved.revision, fresh().revision);
   const resumed = page().ids;
   const load = () => resumed.load.onchange({ target: { files: [file] } });
@@ -240,7 +242,7 @@ test("index starts, validates, saves, rejects changed baseline and resumes witho
     resumed[key].value = fresh()[key];
   }
   await load();
-  assert.match(resumed.counts.textContent, /9 Blocked/);
+  assert.match(resumed.counts.textContent, /8 Blocked/);
   assert.equal(resumed["BAND-07"].dataset.status, "Blocked");
   const next = page().ids;
   next.build.value = "36";
@@ -286,7 +288,7 @@ test("PNG page compares both reads and ignores untrusted drops with a simulated 
 
 test("entry point keeps distribution smoke and preview separate from beta evidence", async () => {
   for (const [channel, count, label] of [
-    ["App Store candidate", 10, "Smoke"], ["Preview diagnosis", 80, "Diagnosis only"],
+    ["App Store candidate", 10, "Smoke"], ["Preview diagnosis", 79, "Diagnosis only"],
   ]) {
     const { ids, downloads } = page();
     ids.channel.value = channel;
